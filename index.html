@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="km" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS Express - សេវាកម្មដឹកជញ្ជូនរហ័សទាន់ចិត្ត</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts (Khmer) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,100..700;1,100..700&family=Battambang:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- jQuery (Required for the Telegram Bot code) -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <script>
+        // On page load or when changing themes, best to add inline in the head to avoid FOUC
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark')
+        } else {
+            document.documentElement.classList.remove('dark')
+        }
+
+        tailwind.config = {
+            darkMode: 'class', // Enable class-based dark mode
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Kantumruy Pro"', 'sans-serif'],
+                        display: ['"Battambang"', 'cursive'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                            orange: '#f97316',
+                        },
+                        dark: {
+                            bg: '#0f172a',
+                            card: '#1e293b',
+                            border: '#334155',
+                            text: '#e2e8f0'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        
+         ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+         ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        .dark ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        
+         ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+        
+         ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Smooth Scroll */
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+        }
+        
+        .dark .glass-effect {
+            background: rgba(15, 23, 42, 0.9);
+            /* Darker glass for night mode */
+        }
+        /* Animation */
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+            100% {
+                transform: translateY(0px);
+            }
+        }
+        
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        /* Scan Animation */
+        
+        @keyframes scan {
+            0% {
+                top: 0;
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                top: 100%;
+                opacity: 0;
+            }
+        }
+        
+        .animate-scan {
+            animation: scan 2s linear infinite;
+        }
+    </style>
+</head>
+
+<body class="font-sans text-gray-700 dark:text-gray-200 bg-slate-50 dark:bg-dark-bg transition-colors duration-300">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass-effect border-b border-gray-100 dark:border-gray-800 shadow-sm transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <!-- Logo -->
+                <div class="flex items-center cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <div class="w-10 h-10 bg-brand-600 rounded-lg flex items-center justify-center text-white text-xl font-bold mr-2 transform rotate-3">
+                        <i class="fa-solid fa-truck-fast"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-display font-bold text-brand-900 dark:text-white leading-none">CS Express</h1>
+                        <p class="text-xs text-brand-orange font-bold tracking-wider">PHNOM PENH ONLY</p>
+                    </div>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex space-x-6 items-center">
+                    <a href="#home" class="text-gray-600 dark:text-gray-300 hover:text-brand-600 dark:hover:text-brand-400 font-medium transition">ទំព័រដើម</a>
+                    <a href="#services" class="text-gray-600 dark:text-gray-300 hover:text-brand-600 dark:hover:text-brand-400 font-medium transition">សេវាកម្ម</a>
+                    <a href="#tracking" class="text-gray-600 dark:text-gray-300 hover:text-brand-600 dark:hover:text-brand-400 font-medium transition">តាមដានទំនិញ</a>
+                    <a href="#pricing" class="text-gray-600 dark:text-gray-300 hover:text-brand-600 dark:hover:text-brand-400 font-medium transition">តម្លៃ</a>
+
+                    <!-- Theme Toggle Button -->
+                    <button onclick="toggleTheme()" class="p-2 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-yellow-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition focus:outline-none" title="ប្តូរ Theme">
+                        <i class="fa-solid fa-moon dark:hidden"></i>
+                        <i class="fa-solid fa-sun hidden dark:inline"></i>
+                    </button>
+
+                    <button onclick="document.getElementById('contact-modal').classList.remove('hidden')" class="bg-brand-600 text-white px-6 py-2.5 rounded-full font-bold hover:bg-brand-700 transition shadow-lg hover:shadow-brand-500/30 transform hover:-translate-y-0.5">
+                        ហៅមកឥឡូវនេះ
+                    </button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center space-x-4">
+                    <!-- Mobile Theme Toggle -->
+                    <button onclick="toggleTheme()" class="p-2 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-yellow-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition focus:outline-none">
+                        <i class="fa-solid fa-moon dark:hidden"></i>
+                        <i class="fa-solid fa-sun hidden dark:inline"></i>
+                    </button>
+
+                    <button id="mobile-menu-btn" class="text-gray-600 dark:text-gray-300 hover:text-brand-600 focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white dark:bg-dark-card border-t border-gray-100 dark:border-gray-800">
+            <div class="px-4 pt-2 pb-4 space-y-2 shadow-lg">
+                <a href="#home" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-gray-200 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-brand-50 dark:hover:bg-gray-800">ទំព័រដើម</a>
+                <a href="#services" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-gray-200 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-brand-50 dark:hover:bg-gray-800">សេវាកម្ម</a>
+                <a href="#tracking" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-gray-200 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-brand-50 dark:hover:bg-gray-800">តាមដានទំនិញ</a>
+                <a href="#pricing" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-gray-200 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-brand-50 dark:hover:bg-gray-800">តម្លៃ</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="pt-32 pb-20 lg:pt-40 lg:pb-28 overflow-hidden relative dark:bg-dark-bg">
+        <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 bg-brand-100 dark:bg-brand-900/20 rounded-full blur-3xl opacity-50"></div>
+        <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-72 h-72 bg-orange-100 dark:bg-orange-900/20 rounded-full blur-3xl opacity-50"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="space-y-8">
+                    <div class="inline-flex items-center px-3 py-1 rounded-full bg-brand-50 dark:bg-brand-900/40 text-brand-600 dark:text-brand-400 text-sm font-semibold border border-brand-100 dark:border-brand-800">
+                        <span class="w-2 h-2 bg-brand-600 rounded-full mr-2 animate-pulse"></span> ដឹកជញ្ជូនក្នុងក្រុងភ្នំពេញ ១០០%
+                    </div>
+                    <h1 class="text-4xl lg:text-6xl font-display font-bold text-gray-900 dark:text-white leading-tight">
+                        សេវាកម្មដឹកជញ្ជូន <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-brand-400">រហ័សទាន់ចិត្ត</span> និងមានទំនុកចិត្ត
+                    </h1>
+                    <p class="text-lg text-gray-600 dark:text-gray-300 leading-relaxed max-w-lg">
+                        ដៃគូដ៏ល្អបំផុតសម្រាប់អាជីវកម្មអនឡាញ និងការផ្ញើឥវ៉ាន់បន្ទាន់ក្នុងរាជធានីភ្នំពេញ។ តម្លៃសមរម្យ សេវាកម្មរហ័ស ធានាសុវត្ថិភាពទំនិញ។
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="#tracking" class="px-8 py-4 bg-brand-600 text-white rounded-xl font-bold shadow-lg shadow-brand-500/30 hover:bg-brand-700 transition transform hover:-translate-y-1 text-center">
+                            <i class="fa-solid fa-magnifying-glass mr-2"></i> តាមដានទំនិញ
+                        </a>
+                        <button onclick="document.getElementById('contact-modal').classList.remove('hidden')" class="px-8 py-4 bg-white dark:bg-dark-card text-brand-600 dark:text-brand-400 border-2 border-brand-100 dark:border-gray-700 rounded-xl font-bold hover:border-brand-600 hover:bg-brand-50 dark:hover:bg-gray-800 transition text-center">
+                            ហៅកក់ឥឡូវនេះ
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hero Illustration (SVG representation) -->
+                <div class="relative animate-float hidden lg:block">
+                    <!-- Decor Elements -->
+                    <div class="absolute top-10 left-10 bg-white dark:bg-dark-card p-4 rounded-2xl shadow-xl z-10 animate-bounce" style="animation-duration: 3s;">
+                        <div class="flex items-center gap-3">
+                            <div class="bg-green-100 dark:bg-green-900/30 p-2 rounded-lg text-green-600 dark:text-green-400"><i class="fa-solid fa-check"></i></div>
+                            <div>
+                                <p class="text-xs text-gray-500 dark:text-gray-400">ស្ថានភាព</p>
+                                <p class="font-bold text-sm dark:text-white">បានដឹកជញ្ជូន</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-brand-600 to-brand-800 rounded-3xl p-1 rotate-3 shadow-2xl">
+                        <div class="bg-white dark:bg-dark-bg rounded-[20px] overflow-hidden h-[500px] relative flex items-center justify-center bg-slate-50 dark:bg-slate-900">
+                            <!-- Using FontAwesome icons to build a scene -->
+                            <div class="text-center">
+                                <i class="fa-solid fa-map-location-dot text-9xl text-brand-200 dark:text-gray-700 absolute top-20 left-20 opacity-50"></i>
+                                <i class="fa-solid fa-box-open text-8xl text-brand-orange dark:text-orange-900 absolute bottom-20 right-20 opacity-20"></i>
+                                <div class="relative z-10">
+                                    <i class="fa-solid fa-motorcycle text-[150px] text-brand-600 drop-shadow-2xl"></i>
+                                    <div class="mt-8 bg-white dark:bg-dark-card p-4 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 max-w-xs mx-auto">
+                                        <div class="flex justify-between items-center mb-2">
+                                            <span class="text-sm font-bold text-gray-800 dark:text-gray-200">កំពុងដឹកជញ្ជូន...</span>
+                                            <span class="text-xs text-brand-600 bg-brand-50 dark:bg-brand-900/30 dark:text-brand-300 px-2 py-1 rounded">Express 5D Mode</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                            <div class="bg-brand-600 h-2 rounded-full" style="width: 70%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tracking Section -->
+    <section id="tracking" class="py-16 bg-white dark:bg-dark-bg relative transition-colors duration-300">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="bg-brand-900 rounded-3xl p-8 md:p-12 text-center shadow-2xl relative overflow-hidden">
+                <!-- Background pattern -->
+                <div class="absolute top-0 left-0 w-full h-full opacity-10">
+                    <i class="fa-solid fa-map absolute top-10 left-10 text-white text-6xl"></i>
+                    <i class="fa-solid fa-location-dot absolute bottom-10 right-10 text-white text-6xl"></i>
+                </div>
+
+                <h2 class="text-3xl font-display font-bold text-white mb-2 relative z-10">តាមដានកញ្ចប់ទំនិញរបស់អ្នក</h2>
+                <p class="text-brand-100 mb-8 relative z-10">បញ្ចូលលេខកូដដឹកជញ្ជូនដើម្បីពិនិត្យស្ថានភាព</p>
+
+                <div class="relative z-10 bg-white dark:bg-dark-card p-2 rounded-xl shadow-lg max-w-lg mx-auto flex flex-col sm:flex-row gap-2">
+                    <div class="flex-grow flex items-center px-4 bg-gray-50 dark:bg-gray-700 rounded-lg relative">
+                        <i class="fa-solid fa-barcode text-gray-400 text-xl"></i>
+                        <input type="text" id="trackingInput" placeholder="ឧទាហរណ៍: CS-123456" class="w-full p-3 pl-3 pr-10 bg-transparent border-none focus:ring-0 outline-none font-mono text-lg dark:text-white dark:placeholder-gray-400">
+                        <button onclick="openQRScanner('tracking')" class="absolute right-2 text-gray-400 hover:text-brand-600 transition p-2" title="ស្កេន QR Code">
+                            <i class="fa-solid fa-qrcode text-xl"></i>
+                        </button>
+                    </div>
+                    <button onclick="trackPackage()" class="bg-brand-orange text-white px-8 py-3 rounded-lg font-bold hover:bg-orange-600 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-magnifying-glass"></i> ស្វែងរក
+                    </button>
+                </div>
+
+                <!-- Result Container (Hidden by default) -->
+                <div id="trackingResult" class="hidden mt-8 bg-white/10 backdrop-blur-md rounded-xl p-6 text-left border border-white/20">
+                    <div class="flex items-center justify-between text-white border-b border-white/20 pb-4 mb-4">
+                        <div>
+                            <p class="text-sm opacity-80">លេខកូដ</p>
+                            <p class="font-mono font-bold text-xl" id="resID">CS-888888</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm opacity-80">ស្ថានភាព</p>
+                            <p class="font-bold text-brand-orange bg-white/20 px-3 py-1 rounded-full inline-block mt-1" id="resStatus">កំពុងដឹកជញ្ជូន</p>
+                        </div>
+                    </div>
+                    <div id="resultTimeline" class="space-y-4">
+                        <!-- Dynamic content will be inserted here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-20 bg-gray-50 dark:bg-gray-900/50 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl lg:text-4xl font-display font-bold text-brand-900 dark:text-white mb-4">សេវាកម្មរបស់យើង</h2>
+                <p class="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">យើងផ្តល់ជូននូវដំណោះស្រាយដឹកជញ្ជូនដ៏សម្បូរបែប សម្រាប់តម្រូវការរបស់អ្នក</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Service 1 -->
+                <div class="bg-white dark:bg-dark-card p-8 rounded-2xl shadow-sm hover:shadow-xl transition duration-300 border border-gray-100 dark:border-gray-700 group">
+                    <div class="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-2xl flex items-center justify-center text-brand-600 dark:text-brand-400 text-2xl mb-6 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-motorcycle"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">Express Delivery</h3>
+                    <p class="text-gray-500 dark:text-gray-400 mb-4">សេវាកម្មដឹកជញ្ជូនបន្ទាន់ ក្នុងរយៈពេល ១-២ ម៉ោង ក្នុងរាជធានីភ្នំពេញ។</p>
+                    <ul class="text-sm text-gray-600 dark:text-gray-300 space-y-2">
+                        <li class="flex items-center"><i class="fa-solid fa-check text-green-500 mr-2"></i> រហ័សទាន់ចិត្ត</li>
+                        <li class="flex items-center"><i class="fa-solid fa-check text-green-500 mr-2"></i> ទទួលលុយផ្ទាល់ (COD)</li>
+                    </ul>
+                </div>
+
+                <!-- Service 2 -->
+                <div class="bg-white dark:bg-dark-card p-8 rounded-2xl shadow-sm hover:shadow-xl transition duration-300 border border-gray-100 dark:border-gray-700 group relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-brand-orange text-white text-xs font-bold px-3 py-1 rounded-bl-lg">HOT</div>
+                    <div class="w-16 h-16 bg-orange-100 dark:bg-orange-900/30 rounded-2xl flex items-center justify-center text-brand-orange text-2xl mb-6 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-shop"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">សម្រាប់អ្នកលក់ Online</h3>
+                    <p class="text-gray-500 dark:text-gray-400 mb-4">តម្លៃពិសេសសម្រាប់ហាងអនឡាញដែលផ្ញើប្រចាំថ្ងៃ។ សេវាបង្វិលលុយរហ័ស។</p>
+                    <ul class="text-sm text-gray-600 dark:text-gray-300 space-y-2">
+                        <li class="flex items-center"><i class="fa-solid fa-check text-green-500 mr-2"></i> មកយកដល់កន្លែង</li>
+                        <li class="flex items-center"><i class="fa-solid fa-check text-green-500 mr-2"></i> របាយការណ៍ច្បាស់លាស់</li>
+                    </ul>
+                </div>
+
+                <!-- Service 3 -->
+                <div class="bg-white dark:bg-dark-card p-8 rounded-2xl shadow-sm hover:shadow-xl transition duration-300 border border-gray-100 dark:border-gray-700 group">
+                    <div class="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-2xl flex items-center justify-center text-green-600 dark:text-green-400 text-2xl mb-6 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-carrot"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">ដឹកជញ្ជូនម្ហូបអាហារ</h3>
+                    <p class="text-gray-500 dark:text-gray-400 mb-4">រក្សាគុណភាពម្ហូបអាហារ និងភេសជ្ជៈ ដោយប្រអប់ការពារកំដៅ/ត្រជាក់។</p>
+                    <ul class="text-sm text-gray-600 dark:text-gray-300 space-y-2">
+                        <li class="flex items-center"><i class="fa-solid fa-check text-green-500 mr-2"></i> ប្រអប់រក្សាសីតុណ្ហភាព</li>
+                        <li class="flex items-center"><i class="fa-solid fa-check text-green-500 mr-2"></i> អនាម័យខ្ពស់</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Drivers Information Section -->
+    <section id="drivers" class="py-20 bg-white dark:bg-dark-bg relative overflow-hidden transition-colors duration-300">
+        <!-- Background Elements -->
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden opacity-30 pointer-events-none">
+            <div class="absolute top-10 right-10 w-64 h-64 bg-brand-50 dark:bg-brand-900/10 rounded-full blur-3xl"></div>
+            <div class="absolute bottom-10 left-10 w-64 h-64 bg-orange-50 dark:bg-orange-900/10 rounded-full blur-3xl"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="text-center mb-12">
+                <div class="inline-block p-2 px-4 bg-brand-50 dark:bg-brand-900/20 rounded-full text-brand-600 dark:text-brand-400 font-bold text-sm mb-4">TEAM</div>
+                <h2 class="text-3xl lg:text-4xl font-display font-bold text-brand-900 dark:text-white mb-4">ពត៌មានអ្នកដឹកទាំងអស់ ✅</h2>
+                <p class="text-gray-600 dark:text-gray-400">អ្នកបើកបរដែលមានបទពិសោធន៍ និងទំនុកចិត្តខ្ពស់</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                <!-- Driver 1: Theng -->
+                <div class="bg-white dark:bg-dark-card rounded-3xl p-6 shadow-xl shadow-gray-100 dark:shadow-none border border-gray-100 dark:border-gray-700 hover:border-brand-200 hover:shadow-2xl transition duration-300 flex flex-col sm:flex-row gap-6 items-start">
+                    <div class="w-full sm:w-auto flex justify-center">
+                        <div class="w-28 h-28 rounded-2xl bg-gray-100 dark:bg-gray-700 flex items-center justify-center border-4 border-white dark:border-gray-600 shadow-lg overflow-hidden relative">
+                            <!-- Using a placeholder image -->
+                            <img src="https://randomuser.me/api/portraits/men/45.jpg" alt="ធេង" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                    <div class="flex-1 w-full">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <h3 class="text-2xl font-display font-bold text-brand-900 dark:text-white">ឈ្មោះ ធេង</h3>
+                                <p class="text-sm text-gray-500 dark:text-gray-400 font-medium">អាយុ ២៣ ឆ្នាំ</p>
+                            </div>
+                            <span class="bg-brand-100 dark:bg-brand-900 text-brand-700 dark:text-brand-300 text-xs px-3 py-1 rounded-full font-bold border border-brand-200 dark:border-brand-800">
+                                <i class="fa-solid fa-star text-yellow-500 mr-1"></i> ដឹក ៤ ឆ្នាំ
+                            </span>
+                        </div>
+
+                        <div class="space-y-3 mt-4 bg-gray-50 dark:bg-gray-800 p-4 rounded-xl border border-gray-100 dark:border-gray-700">
+                            <div class="flex items-start gap-3">
+                                <div class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <i class="fa-solid fa-box text-blue-600 dark:text-blue-400 text-xs"></i>
+                                </div>
+                                <p class="text-sm text-gray-700 dark:text-gray-300"><span class="font-bold">ប្រភេទដឹក:</span> ឥវ៉ាន់ Online និង ឥវ៉ាន់ម្ហូបកម្មង់</p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div class="w-6 h-6 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <i class="fa-solid fa-thumbs-up text-green-600 dark:text-green-400 text-xs"></i>
+                                </div>
+                                <p class="text-sm text-gray-700 dark:text-gray-300"><span class="font-bold">ចំណុចល្អ:</span> អាចដឹកបានគ្រប់មុខ និងស្គាល់ច្បាស់ពីទីតាំងក្នុងក្រុងភ្នំពេញ មានភាពច្បាស់លាស់ ✅</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Driver 2: Sophanet -->
+                <div class="bg-white dark:bg-dark-card rounded-3xl p-6 shadow-xl shadow-gray-100 dark:shadow-none border border-gray-100 dark:border-gray-700 hover:border-brand-200 hover:shadow-2xl transition duration-300 flex flex-col sm:flex-row gap-6 items-start">
+                    <div class="w-full sm:w-auto flex justify-center">
+                        <div class="w-28 h-28 rounded-2xl bg-gray-100 dark:bg-gray-700 flex items-center justify-center border-4 border-white dark:border-gray-600 shadow-lg overflow-hidden relative">
+                            <!-- Using a placeholder image -->
+                            <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="សុផាណែត" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                    <div class="flex-1 w-full">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <h3 class="text-2xl font-display font-bold text-brand-900 dark:text-white">ឈ្មោះ សុផាណែត</h3>
+                                <p class="text-sm text-gray-500 dark:text-gray-400 font-medium">អាយុ ២៣ ឆ្នាំ</p>
+                            </div>
+                            <span class="bg-brand-100 dark:bg-brand-900 text-brand-700 dark:text-brand-300 text-xs px-3 py-1 rounded-full font-bold border border-brand-200 dark:border-brand-800">
+                                <i class="fa-solid fa-star text-yellow-500 mr-1"></i> ដឹក ៣ ឆ្នាំ
+                            </span>
+                        </div>
+
+                        <div class="space-y-3 mt-4 bg-gray-50 dark:bg-gray-800 p-4 rounded-xl border border-gray-100 dark:border-gray-700">
+                            <div class="flex items-start gap-3">
+                                <div class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <i class="fa-solid fa-box text-blue-600 dark:text-blue-400 text-xs"></i>
+                                </div>
+                                <p class="text-sm text-gray-700 dark:text-gray-300"><span class="font-bold">ប្រភេទដឹក:</span> ឥវ៉ាន់ Online និង ឥវ៉ាន់ម្ហូបកម្មង់</p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div class="w-6 h-6 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <i class="fa-solid fa-thumbs-up text-green-600 dark:text-green-400 text-xs"></i>
+                                </div>
+                                <p class="text-sm text-gray-700 dark:text-gray-300"><span class="font-bold">ចំណុចល្អ:</span> អាចដឹកបានគ្រប់មុខ និងស្គាល់ច្បាស់ពីទីតាំងក្នុងក្រុងភ្នំពេញ មានភាពច្បាស់លាស់ ✅</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Driver 3: Nhaa -->
+                <div class="bg-white dark:bg-dark-card rounded-3xl p-6 shadow-xl shadow-gray-100 dark:shadow-none border border-gray-100 dark:border-gray-700 hover:border-brand-200 hover:shadow-2xl transition duration-300 flex flex-col sm:flex-row gap-6 items-start md:col-span-2 lg:col-span-1 md:mx-auto lg:mx-0 w-full">
+                    <div class="w-full sm:w-auto flex justify-center">
+                        <div class="w-28 h-28 rounded-2xl bg-gray-100 dark:bg-gray-700 flex items-center justify-center border-4 border-white dark:border-gray-600 shadow-lg overflow-hidden relative">
+                            <!-- Using a placeholder image -->
+                            <img src="https://randomuser.me/api/portraits/men/86.jpg" alt="Nhaa" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                    <div class="flex-1 w-full">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <h3 class="text-2xl font-display font-bold text-brand-900 dark:text-white">ឈ្មោះ Nhaa</h3>
+                                <p class="text-sm text-gray-500 dark:text-gray-400 font-medium">អាយុ ២២ ឆ្នាំ</p>
+                            </div>
+                            <span class="bg-brand-100 dark:bg-brand-900 text-brand-700 dark:text-brand-300 text-xs px-3 py-1 rounded-full font-bold border border-brand-200 dark:border-brand-800">
+                                <i class="fa-solid fa-star text-yellow-500 mr-1"></i> ដឹក ១ ឆ្នាំ
+                            </span>
+                        </div>
+
+                        <div class="space-y-3 mt-4 bg-gray-50 dark:bg-gray-800 p-4 rounded-xl border border-gray-100 dark:border-gray-700">
+                            <div class="flex items-start gap-3">
+                                <div class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <i class="fa-solid fa-box text-blue-600 dark:text-blue-400 text-xs"></i>
+                                </div>
+                                <p class="text-sm text-gray-700 dark:text-gray-300"><span class="font-bold">ប្រភេទដឹក:</span> ឥវ៉ាន់ Online និង ឥវ៉ាន់ម្ហូបកម្មង់</p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div class="w-6 h-6 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <i class="fa-solid fa-thumbs-up text-green-600 dark:text-green-400 text-xs"></i>
+                                </div>
+                                <p class="text-sm text-gray-700 dark:text-gray-300"><span class="font-bold">ចំណុចល្អ:</span> អាចដឹកបានគ្រប់មុខ និងស្គាល់ច្បាស់ពីទីតាំងក្នុងក្រុងភ្នំពេញ មានភាពច្បាស់លាស់ ✅</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Calculator (Simple) -->
+    <section id="pricing" class="py-20 bg-white dark:bg-dark-bg transition-colors duration-300">
+        <div class="max-w-3xl mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-display font-bold text-brand-900 dark:text-white mb-4">គណនាតម្លៃដឹកជញ្ជូន</h2>
+                <p class="text-gray-600 dark:text-gray-400">តម្លៃស្តង់ដារក្នុងក្រុងភ្នំពេញ ចាប់ផ្តើមពី <strong>$1.00</strong></p>
+            </div>
+
+            <div class="bg-gray-50 dark:bg-dark-card p-8 rounded-3xl border border-gray-200 dark:border-gray-700 transition-colors duration-300">
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">ទីតាំងទៅយក</label>
+                        <select class="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-600 focus:border-brand-500 focus:ring focus:ring-brand-200 dark:focus:ring-brand-900 outline-none bg-white dark:bg-gray-700 dark:text-white">
+                            <option>ទួលគោក</option>
+                            <option>បឹងកេងកង</option>
+                            <option>ចំការមន</option>
+                            <option>ដូនពេញ</option>
+                            <option>សែនសុខ</option>
+                            <option>ជ្រោយចង្វារ</option>
+                            <option>ផ្សេងៗ...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">ទីតាំងដឹកទៅ</label>
+                        <select class="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-600 focus:border-brand-500 focus:ring focus:ring-brand-200 dark:focus:ring-brand-900 outline-none bg-white dark:bg-gray-700 dark:text-white">
+                            <option>បឹងកេងកង</option>
+                            <option>ទួលគោក</option>
+                            <option>ចំការមន</option>
+                            <option>ដូនពេញ</option>
+                            <option>សែនសុខ</option>
+                            <option>ជ្រោយចង្វារ</option>
+                            <option>ផ្សេងៗ...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-8">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">ប្រភេទសេវាកម្ម</label>
+                    <div class="grid grid-cols-2 gap-4">
+                        <button id="btnStandard" onclick="selectService('standard')" class="p-4 rounded-xl border-2 border-gray-200 dark:border-gray-600 hover:border-brand-300 text-gray-600 dark:text-gray-400 font-medium text-center transition">
+                            ធម្មតា (Same Day)
+                        </button>
+                        <button id="btnExpress" onclick="selectService('express')" class="p-4 rounded-xl border-2 border-gray-200 dark:border-gray-600 hover:border-brand-300 text-gray-600 dark:text-gray-400 font-medium text-center transition">
+                            បន្ទាន់ (Express)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between border-t border-gray-200 dark:border-gray-700 pt-6">
+                    <div>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm">តម្លៃប៉ាន់ស្មាន:</p>
+                        <p class="text-3xl font-bold text-brand-900 dark:text-white" id="priceDisplay">$1.50</p>
+                    </div>
+                    <button onclick="document.getElementById('contact-modal').classList.remove('hidden')" class="bg-brand-900 text-white px-8 py-3 rounded-xl font-bold hover:bg-brand-800 transition">
+                        កក់ឥឡូវនេះ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Us -->
+    <section class="py-20 bg-brand-600 dark:bg-brand-900 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8 text-center">
+                <div>
+                    <div class="w-16 h-16 mx-auto bg-white/20 rounded-full flex items-center justify-center mb-4 backdrop-blur-sm">
+                        <i class="fa-solid fa-bolt text-2xl text-yellow-300"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">រហ័ស</h3>
+                    <p class="text-brand-100 text-sm">ធានាការដឹកជញ្ជូនទាន់ពេលវេលា</p>
+                </div>
+                <div>
+                    <div class="w-16 h-16 mx-auto bg-white/20 rounded-full flex items-center justify-center mb-4 backdrop-blur-sm">
+                        <i class="fa-solid fa-shield-halved text-2xl text-green-300"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">សុវត្ថិភាព</h3>
+                    <p class="text-brand-100 text-sm">ធានាលើការបាត់បង់ ឬខូចខាត</p>
+                </div>
+                <div>
+                    <div class="w-16 h-16 mx-auto bg-white/20 rounded-full flex items-center justify-center mb-4 backdrop-blur-sm">
+                        <i class="fa-solid fa-sack-dollar text-2xl text-blue-200"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">តម្លៃសមរម្យ</h3>
+                    <p class="text-brand-100 text-sm">ចាប់ផ្តើមពី ៤០០០៛ ប៉ុណ្ណោះ</p>
+                </div>
+                <div>
+                    <div class="w-16 h-16 mx-auto bg-white/20 rounded-full flex items-center justify-center mb-4 backdrop-blur-sm">
+                        <i class="fa-solid fa-headset text-2xl text-pink-300"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">សេវាអតិថិជន</h3>
+                    <p class="text-brand-100 text-sm">ឆ្លើយតបរហ័សតាម Telegram</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 dark:bg-black text-white py-12 border-t dark:border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-3 gap-12">
+                <div>
+                    <div class="flex items-center mb-4">
+                        <div class="w-8 h-8 bg-brand-600 rounded flex items-center justify-center text-white font-bold mr-2">
+                            <i class="fa-solid fa-truck"></i>
+                        </div>
+                        <h2 class="text-xl font-display font-bold">CS Express</h2>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-6">
+                        សេវាកម្មដឹកជញ្ជូនដែលអ្នកអាចទុកចិត្តបាន។ យើងប្តេជ្ញាផ្តល់ជូននូវសេវាកម្មល្អបំផុតសម្រាប់អតិថិជនក្នុងរាជធានីភ្នំពេញ។
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 dark:bg-gray-700 flex items-center justify-center hover:bg-brand-600 transition"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 dark:bg-gray-700 flex items-center justify-center hover:bg-brand-600 transition"><i class="fa-brands fa-telegram"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 dark:bg-gray-700 flex items-center justify-center hover:bg-brand-600 transition"><i class="fa-brands fa-tiktok"></i></a>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-bold mb-4 border-b border-gray-700 pb-2 inline-block">ទំនាក់ទំនង</h3>
+                    <ul class="space-y-3 text-gray-400 text-sm">
+                        <li class="flex items-start">
+                            <i class="fa-solid fa-location-dot mt-1 mr-3 text-brand-500"></i>
+                            <span>ផ្ទះលេខ 80, ផ្លូវ 93 , ភ្នំពេញ</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa-solid fa-phone mr-3 text-brand-500"></i>
+                            <span>010 827 118 / 077 772 604</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa-solid fa-envelope mr-3 text-brand-500"></i>
+                            <span>info@csexpress.com</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-bold mb-4 border-b border-gray-700 pb-2 inline-block">ម៉ោងធ្វើការ</h3>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li class="flex justify-between">
+                            <span>ច័ន្ទ - សុក្រ:</span>
+                            <span>8:00 AM - 8:00 PM</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span>សៅរ៍:</span>
+                            <span>8:00 AM - 6:00 PM</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span>អាទិត្យ:</span>
+                            <span>9:00 AM - 5:00 PM</span>
+                        </li>
+                    </ul>
+                    <button onclick="openAdminLogin()" class="mt-6 text-sm text-gray-500 hover:text-gray-300 transition">
+                        <i class="fa-solid fa-user-lock mr-2"></i> Admin Login
+                    </button>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-12 pt-8 text-center text-gray-500 text-xs">
+                <p>&copy; 2023 CS Express Delivery. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Contact Modal (Menu to choose method) -->
+    <div id="contact-modal" class="fixed inset-0 z-[60] bg-black bg-opacity-50 hidden flex items-center justify-center p-4 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-white dark:bg-dark-card rounded-2xl w-full max-w-md overflow-hidden shadow-2xl animate-float my-8" style="animation: none;">
+            <div class="bg-brand-600 p-6 text-center relative">
+                <button onclick="document.getElementById('contact-modal').classList.add('hidden')" class="absolute top-4 right-4 text-white/70 hover:text-white">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+                <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-3 text-brand-600 text-2xl">
+                    <i class="fa-solid fa-phone-volume"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white">ទាក់ទងហៅអ្នកដឹក</h3>
+                <p class="text-brand-100 text-sm">ជ្រើសរើសមធ្យោបាយដែលងាយស្រួលសម្រាប់អ្នក</p>
+            </div>
+
+            <!-- Scrollable content area -->
+            <div class="p-6 space-y-3 max-h-[70vh] overflow-y-auto">
+                <!-- "Take Product" Button - OPENS NEW MODAL -->
+                <button onclick="openPickupModal()" class="w-full flex items-center justify-center p-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white transition shadow-lg shadow-brand-500/30 mb-2 group">
+                    <div class="bg-white/20 p-2 rounded-full mr-3 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-box-open"></i>
+                    </div>
+                    <div class="text-left">
+                         <p class="font-bold">ហៅអ្នកដឹកមកយកឥវ៉ាន់</p>
+                         <p class="text-xs opacity-80">សម្រាប់អ្នកលក់ Online</p>
+                    </div>
+                </button>
+
+                <div class="relative flex py-2 items-center">
+                    <div class="flex-grow border-t border-gray-200 dark:border-gray-700"></div>
+                    <span class="flex-shrink-0 mx-4 text-gray-400 text-xs">ឬទំនាក់ទំនងតាម</span>
+                    <div class="flex-grow border-t border-gray-200 dark:border-gray-700"></div>
+                </div>
+
+                <a href="#" class="flex items-center p-4 rounded-xl bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-400 transition">
+                    <i class="fa-brands fa-telegram text-3xl mr-4"></i>
+                    <div>
+                        <p class="font-bold">Chat via Telegram</p>
+                        <p class="text-xs opacity-70">ឆ្លើយតបភ្លាមៗ</p>
+                    </div>
+                </a>
+
+                <!-- New Contact Form Section -->
+                <div class="pt-4 border-t border-gray-100 dark:border-gray-700 mt-4">
+                    <h4 class="font-bold text-gray-800 dark:text-white mb-3 flex items-center"><i class="fa-solid fa-envelope-open-text text-brand-600 dark:text-brand-400 mr-2"></i> ផ្ញើសារទៅកាន់ Admin</h4>
+                    <form onsubmit="return sender()">
+                        <input type="text" id="name" placeholder="ឈ្មោះរបស់អ្នក (Name)" class="w-full p-3 mb-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:border-brand-500 dark:text-white text-sm" required>
+                        <input type="email" id="email" placeholder="អ៊ីមែល (Email - មិនបង្ខំ)" class="w-full p-3 mb-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:border-brand-500 dark:text-white text-sm">
+                        <textarea id="message" placeholder="សរសេរសាររបស់អ្នកនៅទីនេះ..." class="w-full p-3 mb-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:border-brand-500 dark:text-white text-sm h-20 resize-none"
+                            required></textarea>
+                        <button type="submit" id="sendBtn" class="w-full bg-gray-900 dark:bg-brand-600 text-white font-bold py-3 rounded-xl hover:bg-gray-800 dark:hover:bg-brand-700 transition text-sm">
+                            <i class="fa-solid fa-paper-plane mr-2"></i> ផ្ញើសារ
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Phone Numbers -->
+                <div class="grid grid-cols-2 gap-2 pt-2">
+                    <a href="tel:010827118" class="flex items-center justify-center p-3 rounded-xl bg-green-50 dark:bg-green-900/30 hover:bg-green-100 dark:hover:bg-green-900/50 text-green-700 dark:text-green-400 transition text-sm font-bold">
+                        <i class="fa-solid fa-phone mr-2"></i> 010 827 118
+                    </a>
+                    <a href="tel:077772604" class="flex items-center justify-center p-3 rounded-xl bg-orange-50 dark:bg-orange-900/30 hover:bg-orange-100 dark:hover:bg-orange-900/50 text-orange-700 dark:text-orange-400 transition text-sm font-bold">
+                        <i class="fa-solid fa-phone mr-2"></i> 077 772 604
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pickup Wizard Modal (Step by Step) -->
+    <div id="pickup-modal" class="fixed inset-0 z-[65] bg-black bg-opacity-60 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white dark:bg-dark-card rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+            <!-- Header -->
+            <div class="bg-gray-50 dark:bg-gray-800 p-4 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center">
+                <h3 class="font-bold text-gray-800 dark:text-white"><i class="fa-solid fa-truck-pickup text-brand-600 dark:text-brand-400 mr-2"></i>ហៅអ្នកដឹក (Request Pickup)</h3>
+                <button onclick="closePickupModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+
+            <div class="p-6">
+                <!-- STEP 1: Info -->
+                <div id="step1">
+                    <div class="mb-4 text-center">
+                        <div class="w-12 h-12 bg-brand-100 dark:bg-brand-900/40 rounded-full flex items-center justify-center mx-auto mb-2 text-brand-600 dark:text-brand-400 font-bold">1</div>
+                        <p class="font-bold text-gray-800 dark:text-white">ព័ត៌មានទំនាក់ទំនង</p>
+                    </div>
+                    <div class="space-y-3">
+                        <label class="block text-xs font-bold text-brand-600 dark:text-brand-400 mb-2 border-b border-brand-100 dark:border-gray-700 pb-1">ព័ត៌មានអ្នកផ្ញើ (Sender Info)</label>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-1">លេខទូរស័ព្ទអ្នកផ្ញើ (Your Phone)</label>
+                            <input type="tel" id="pickup-sender-phone" class="w-full p-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:border-brand-500 font-bold text-lg dark:text-white" placeholder="012 345 678">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-1">ទីតាំងយកទំនិញ (Pickup Location)</label>
+                            <input type="text" id="pickup-location" class="w-full p-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:border-brand-500 dark:text-white" placeholder="ផ្ទះលេខ, ផ្លូវ, សង្កាត់...">
+                        </div>
+
+                        <label class="block text-xs font-bold text-brand-600 dark:text-brand-400 mb-2 pt-3 border-t border-brand-100 dark:border-gray-700 pb-1">ព័ត៌មានទំនិញ/អ្នកទទួល (Product/Recipient)</label>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-1">ឈ្មោះទំនិញ (Product Name)</label>
+                            <input type="text" id="pickup-product-name" class="w-full p-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:border-brand-500 dark:text-white" placeholder="សំលៀកបំពាក់, គ្រឿងសម្អាង...">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-1">លេខទូរស័ព្ទអ្នកទទួល (Recipient Phone)</label>
+                            <input type="tel" id="pickup-recipient-phone" class="w-full p-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:border-brand-500 dark:text-white" placeholder="012 345 678">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-1">អាសយដ្ឋានអ្នកទទួល (Recipient Address)</label>
+                            <input type="text" id="pickup-recipient-address" class="w-full p-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:border-brand-500 dark:text-white" placeholder="ផ្ទះ/អាផាតមេន, ផ្លូវ, សង្កាត់, ខណ្ឌ...">
+                        </div>
+                    </div>
+                    <button onclick="goToStep2()" class="w-full mt-6 bg-brand-600 text-white font-bold py-3 rounded-xl hover:bg-brand-700 transition">
+                        បន្ទាប់ (Next Step) <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+
+                <!-- STEP 2: Photo -->
+                <div id="step2" class="hidden">
+                    <div class="mb-4 text-center">
+                        <div class="w-12 h-12 bg-brand-100 dark:bg-brand-900/40 rounded-full flex items-center justify-center mx-auto mb-2 text-brand-600 dark:text-brand-400 font-bold">2</div>
+                        <p class="font-bold text-gray-800 dark:text-white">ថតរូបទំនិញ (Product Photo)</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">ដើម្បីអោយអ្នកដឹកងាយស្រួលចំណាំ</p>
+                        <p class="text-xs text-red-500 font-bold mt-1">**ការថតរូបគឺស្រេចតែចិត្ត (Optional) - អាចចុចបញ្ជូនបានភ្លាម**</p>
+                    </div>
+
+                    <!-- Camera Placeholder UI -->
+                    <div id="camera-preview" class="w-full aspect-video bg-gray-100 dark:bg-gray-700 rounded-xl border-2 border-dashed border-gray-300 dark:border-gray-600 flex flex-col items-center justify-center relative overflow-hidden">
+                        <div id="camera-placeholder">
+                            <i class="fa-solid fa-camera text-4xl text-gray-400 dark:text-gray-500 mb-2"></i>
+                            <p class="text-sm text-gray-500 dark:text-gray-300">រូបថតទំនិញរបស់អ្នក</p>
+                        </div>
+                        <img id="captured-image" src="" class="absolute inset-0 w-full h-full object-cover hidden">
+                    </div>
+
+                    <!-- NEW: Dedicated Button for Add Photo -->
+                    <button id="add-photo-btn" onclick="simulateCamera()" class="w-full mt-4 p-3 rounded-xl font-bold transition flex items-center justify-center text-white bg-brand-600 hover:bg-brand-700">
+                        <i class="fa-solid fa-camera mr-2"></i> ថតរូបឥវ៉ាន់ (Add Photo)
+                    </button>
+
+                    <div class="grid grid-cols-2 gap-3 mt-6">
+                        <button onclick="goToStep1()" class="bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 font-bold py-3 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 transition">
+                            <i class="fa-solid fa-arrow-left mr-2"></i> ថយក្រោយ
+                        </button>
+                        <button onclick="submitPickup()" class="bg-brand-orange text-white font-bold py-3 rounded-xl hover:bg-orange-600 transition shadow-lg shadow-orange-200">
+                            បញ្ជូនសំណើ <i class="fa-solid fa-paper-plane ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Scanner Modal (Reused for Camera) -->
+    <div id="qr-modal" class="fixed inset-0 z-[70] bg-black bg-opacity-90 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="w-full max-w-md relative">
+            <button onclick="closeQRScanner()" class="absolute -top-12 right-0 text-white text-xl p-2">
+                <i class="fa-solid fa-xmark"></i> បិទ
+            </button>
+
+            <div class="bg-gray-900 rounded-3xl overflow-hidden shadow-2xl border border-gray-700 relative aspect-[3/4]">
+                <!-- Simulation of Camera View -->
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <p class="text-gray-500 text-sm"><i class="fa-solid fa-camera"></i> Camera View</p>
+                </div>
+
+                <!-- Overlay Logic -->
+                <div id="qr-overlay" class="absolute inset-0 pointer-events-none">
+                    <div class="absolute inset-0 border-[40px] border-black/50 z-10"></div>
+                    <div class="absolute inset-0 z-20 flex items-center justify-center">
+                        <div class="w-64 h-64 border-2 border-brand-500 relative">
+                            <div class="w-full h-0.5 bg-brand-500 absolute top-0 animate-scan shadow-[0_0_10px_rgba(59,130,246,0.8)]"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Camera Overlay (Hidden by default) -->
+                <div id="product-overlay" class="absolute inset-0 z-20 hidden flex flex-col items-center justify-center pointer-events-none">
+                    <div class="w-64 h-64 border-2 border-white/50 rounded-lg flex items-center justify-center">
+                        <i class="fa-solid fa-plus text-white/30 text-4xl"></i>
+                    </div>
+                    <p class="text-white mt-4 bg-black/50 px-4 py-1 rounded-full text-sm">ដាក់ទំនិញក្នុងប្រអប់</p>
+                </div>
+
+                <div class="absolute bottom-8 left-0 w-full text-center z-30">
+                    <p class="text-white font-bold text-lg shadow-black drop-shadow-md" id="camera-status">កំពុងស្កេន...</p>
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-center">
+                <button id="camera-action-btn" onclick="simulateScanSuccess()" class="bg-white text-gray-900 px-6 py-3 rounded-full font-bold hover:bg-gray-100 transition shadow-lg">
+                    <i class="fa-solid fa-camera-rotate mr-2"></i> សាកល្បង
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div id="admin-login-modal" class="fixed inset-0 z-[80] bg-black bg-opacity-70 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white dark:bg-dark-card rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
+            <div class="p-6 text-center">
+                <i class="fa-solid fa-lock text-4xl text-brand-600 dark:text-brand-400 mb-4"></i>
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Admin Access</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">បញ្ចូលពាក្យសម្ងាត់ដើម្បីចូលមើលទិន្នន័យ</p>
+
+                <input type="password" id="admin-password" class="w-full p-3 mb-4 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:border-brand-500 text-lg dark:text-white text-center font-mono" placeholder="Password">
+
+                <button onclick="checkAdminLogin()" class="w-full bg-brand-600 text-white font-bold py-3 rounded-xl hover:bg-brand-700 transition">
+                    <i class="fa-solid fa-arrow-right-to-bracket mr-2"></i> ចូល (Login)
+                </button>
+                <button onclick="document.getElementById('admin-login-modal').classList.add('hidden')" class="mt-2 w-full text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 transition">
+                    បោះបង់
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard Modal -->
+    <div id="admin-dashboard-modal" class="fixed inset-0 z-[85] bg-black bg-opacity-80 hidden flex items-center justify-center p-4 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-white dark:bg-dark-card rounded-2xl w-full max-w-4xl overflow-hidden shadow-2xl my-8">
+            <div class="p-6">
+                <div class="flex justify-between items-center border-b border-gray-200 dark:border-gray-700 pb-4 mb-4">
+                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white flex items-center">
+                        <i class="fa-solid fa-chart-line text-brand-600 dark:text-brand-400 mr-3"></i> Admin Dashboard
+                    </h3>
+                    <button onclick="document.getElementById('admin-dashboard-modal').classList.add('hidden')" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+
+                <p class="text-sm text-red-500 dark:text-red-400 mb-4 bg-red-50 dark:bg-red-900/20 p-3 rounded-xl">
+                    <i class="fa-solid fa-triangle-exclamation mr-2"></i> **សំខាន់:** ទិន្នន័យនេះគ្រាន់តែជា **ទិន្នន័យគំរូ (MOCK DATA)** ប៉ុណ្ណោះ។ ទិន្នន័យផ្ទាល់ (LIVE Data) ត្រូវបានផ្ញើទៅកាន់ **Telegram Chat** របស់អ្នក។
+                </p>
+
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                        <thead class="bg-gray-50 dark:bg-gray-800">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">#</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">អ្នកផ្ញើ / ទីតាំងយក</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">ទំនិញ / អ្នកទទួល</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">រូបភាព</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">ពេលវេលា</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">ស្ថានភាព</th>
+                            </tr>
+                        </thead>
+                        <tbody id="delivery-data-body" class="bg-white dark:bg-dark-card divide-y divide-gray-200 dark:divide-gray-700">
+                            <!-- Data will be populated here by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mobile Menu Toggle
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
+
+        // Theme Toggle Logic
+        function toggleTheme() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.theme = 'light';
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.theme = 'dark';
+            }
+        }
+
+        // Sticky Navbar effect
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 10) {
+                nav.classList.add('shadow-md');
+                // Removed the replacement logic for bg-white/90 to bg-white as it was causing issues with glass effect in dark mode
+            } else {
+                nav.classList.remove('shadow-md');
+            }
+        });
+
+        // -------------------------------------------
+        // QR & CAMERA LOGIC
+        // -------------------------------------------
+        let cameraMode = 'qr'; // 'qr' or 'product'
+
+        function openQRScanner(mode = 'qr') {
+            cameraMode = mode;
+            const modal = document.getElementById('qr-modal');
+            const status = document.getElementById('camera-status');
+            const btn = document.getElementById('camera-action-btn');
+            const qrOverlay = document.getElementById('qr-overlay');
+            const prodOverlay = document.getElementById('product-overlay');
+
+            modal.classList.remove('hidden');
+
+            if (mode === 'product') {
+                status.innerText = "កំពុងថតរូបទំនិញ...";
+                btn.innerHTML = '<i class="fa-solid fa-camera mr-2"></i> ថតរូប (Capture)';
+                btn.onclick = captureProductPhoto;
+                qrOverlay.classList.add('hidden');
+                prodOverlay.classList.remove('hidden');
+            } else {
+                status.innerText = "កំពុងស្កេន...";
+                btn.innerHTML = '<i class="fa-solid fa-camera-rotate mr-2"></i> សាកល្បងស្កេន (Demo)';
+                btn.onclick = simulateScanSuccess;
+                qrOverlay.classList.remove('hidden');
+                prodOverlay.classList.add('hidden');
+            }
+        }
+
+        function closeQRScanner() {
+            document.getElementById('qr-modal').classList.add('hidden');
+        }
+
+        function simulateScanSuccess() {
+            const btn = document.querySelector('#qr-modal button');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> កំពុងដំណើរការ...';
+
+            setTimeout(() => {
+                closeQRScanner();
+                document.getElementById('trackingInput').value = 'CS-789012'; // Default to an active tracking ID for scan demo
+                trackPackage();
+                btn.innerHTML = originalText;
+            }, 1500);
+        }
+
+        // Product Photo Logic
+        let photoTaken = false; // Track if a photo has been simulated
+
+        function simulateCamera() {
+            openQRScanner('product');
+        }
+
+        function captureProductPhoto() {
+            const btn = document.getElementById('camera-action-btn');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+
+            setTimeout(() => {
+                closeQRScanner();
+                // Show captured image in wizard
+                const img = document.getElementById('captured-image');
+                const placeholder = document.getElementById('camera-placeholder');
+                const photoBtn = document.getElementById('add-photo-btn');
+
+                // Use a placeholder image to simulate capture
+                img.src = "https://images.unsplash.com/photo-1566647387313-9fda80664848?auto=format&fit=crop&w=500&q=60";
+                img.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+                photoTaken = true; // Set state
+
+                // Update the button appearance/text after taking the photo
+                photoBtn.innerHTML = '<i class="fa-solid fa-camera-rotate mr-2"></i> ថតម្តងទៀត (Retake Photo)';
+                photoBtn.classList.remove('bg-brand-600', 'hover:bg-brand-700');
+                photoBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+
+                btn.innerHTML = 'សាកល្បង'; // Reset QR modal button text
+            }, 1000);
+        }
+
+        // -------------------------------------------
+        // PICKUP WIZARD LOGIC
+        // -------------------------------------------
+        function openPickupModal() {
+            document.getElementById('contact-modal').classList.add('hidden'); // Close main contact menu
+            document.getElementById('pickup-modal').classList.remove('hidden');
+            // Reset fields
+            document.getElementById('pickup-sender-phone').value = '';
+            document.getElementById('pickup-location').value = '';
+            document.getElementById('pickup-product-name').value = '';
+            document.getElementById('pickup-recipient-phone').value = '';
+            document.getElementById('pickup-recipient-address').value = '';
+            goToStep1();
+
+            // Reset Image and Photo Button
+            document.getElementById('captured-image').classList.add('hidden');
+            document.getElementById('camera-placeholder').classList.remove('hidden');
+
+            const photoBtn = document.getElementById('add-photo-btn');
+            photoBtn.innerHTML = '<i class="fa-solid fa-camera mr-2"></i> ថតរូបឥវ៉ាន់ (Add Photo)';
+            photoBtn.classList.add('bg-brand-600', 'hover:bg-brand-700');
+            photoBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+            photoTaken = false;
+        }
+
+        function closePickupModal() {
+            document.getElementById('pickup-modal').classList.add('hidden');
+        }
+
+        function goToStep1() {
+            document.getElementById('step1').classList.remove('hidden');
+            document.getElementById('step2').classList.add('hidden');
+        }
+
+        function goToStep2() {
+            const senderPhone = document.getElementById('pickup-sender-phone').value;
+            const pickupLocation = document.getElementById('pickup-location').value;
+            const productName = document.getElementById('pickup-product-name').value;
+            const recipientPhone = document.getElementById('pickup-recipient-phone').value;
+
+            if (!senderPhone || !pickupLocation || !productName || !recipientPhone) {
+                alert("សូមបំពេញព័ត៌មានអ្នកផ្ញើ ទីតាំង និងព័ត៌មានទំនិញ/អ្នកទទួល អោយបានគ្រប់គ្រាន់ជាមុនសិន!");
+                return;
+            }
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
+        }
+
+        function submitPickup() {
+            const senderPhone = document.getElementById('pickup-sender-phone').value;
+            const pickupLocation = document.getElementById('pickup-location').value || "N/A";
+            const productName = document.getElementById('pickup-product-name').value || "N/A";
+            const recipientPhone = document.getElementById('pickup-recipient-phone').value || "N/A";
+            const recipientAddress = document.getElementById('pickup-recipient-address').value || "N/A";
+            const hasPhoto = photoTaken; // Use the state variable
+
+            // UPDATED: Use a warning emoji for "No Photo Provided"
+            const photoStatus = hasPhoto ? "✅ បានថតរួចរាល់ (Photo Attached)" : "⚠️ មិនមានរូបភាព (No Photo Provided)";
+
+            // Construct Message
+            var pickupMsg = "🚨 **ALARM: Online Seller Pickup Request!** 🚨\n\n" +
+                "--- ព័ត៌មានអ្នកផ្ញើ (Sender) ---\n" +
+                "📞 **លេខទូរស័ព្ទ:** `" + senderPhone + "`\n" +
+                "📍 **ទីតាំងយកទំនិញ:** " + pickupLocation + "\n\n" +
+                "--- ព័ត៌មានទំនិញ/អ្នកទទួល (Product/Recipient) ---\n" +
+                "📦 **ឈ្មោះទំនិញ:** " + productName + "\n" +
+                "☎️ **លេខទូរស័ព្ទអ្នកទទួល:** `" + recipientPhone + "`\n" +
+                "🏠 **អាសយដ្ឋានអ្នកទទួល:** " + recipientAddress + "\n\n" +
+                "🖼️ **រូបភាពទំនិញ:** " + photoStatus + "\n" +
+                "⏰ **ម៉ោង:** " + new Date().toLocaleString('km-KH') + "\n" +
+                "--------------------------------";
+
+            // Send to Telegram
+            var settings = {
+                "async": true,
+                "crossDomain": true,
+                "url": "https://api.telegram.org/bot" + telegram_bot_id + "/sendMessage",
+                "method": "POST",
+                "headers": {
+                    "Content-Type": "application/json",
+                    "cache-control": "no-cache"
+                },
+                "data": JSON.stringify({
+                    "chat_id": chat_id,
+                    "text": pickupMsg,
+                    "parse_mode": "Markdown"
+                })
+            };
+
+            $.ajax(settings).done(function(response) {
+                console.log(response);
+                alert('✅ សំណើរបស់អ្នកត្រូវបានបញ្ជូន! អ្នកដឹកនឹងទាក់ទងមកឆាប់ៗនេះ។');
+                closePickupModal();
+            }).fail(function(err) {
+                console.error(err);
+                alert("បរាជ័យក្នុងការផ្ញើ។ សូមព្យាយាមម្តងទៀត។");
+            });
+        }
+
+        // Simple Tracking Simulation - UPDATED for working logic
+        function trackPackage() {
+            const input = document.getElementById('trackingInput').value.toUpperCase().trim();
+            const result = document.getElementById('trackingResult');
+            const resID = document.getElementById('resID');
+            const resStatus = document.getElementById('resStatus');
+            const resultTimeline = document.getElementById('resultTimeline');
+
+            if (input === "") {
+                alert("សូមបញ្ចូលលេខកូដដឹកជញ្ជូន!");
+                return;
+            }
+
+            const trackingData = {
+                'CS-123456': {
+                    status: 'បានដឹកជញ្ជូន',
+                    statusClass: 'bg-green-500/20 text-green-500',
+                    timeline: [{
+                        time: '០៩:០០ ព្រឹក',
+                        location: 'ភ្នំពេញ',
+                        desc: 'បានទទួលទំនិញពីអ្នកផ្ញើ'
+                    }, {
+                        time: '១១:០០ ព្រឹក',
+                        location: 'បឹងកេងកង',
+                        desc: 'កំពុងដឹកជញ្ជូនទៅកាន់អ្នកទទួល'
+                    }, {
+                        time: '១២:៣០ ថ្ងៃត្រង់',
+                        location: 'ដូនពេញ',
+                        desc: 'បានដឹកជញ្ជូនដោយជោគជ័យ'
+                    }, ]
+                },
+                'CS-789012': {
+                    status: 'កំពុងដឹកជញ្ជូន',
+                    statusClass: 'bg-brand-orange/20 text-brand-orange',
+                    timeline: [{
+                        time: '០៨:០០ ព្រឹក',
+                        location: 'សែនសុខ',
+                        desc: 'បានទទួលទំនិញពីអ្នកផ្ញើ'
+                    }, {
+                        time: '០៩:៣០ ព្រឹក',
+                        location: 'ទួលគោក',
+                        desc: 'កំពុងតម្រៀបនៅឃ្លាំង'
+                    }, {
+                        time: '១០:៣០ ព្រឹក',
+                        location: 'បឹងកេងកង',
+                        desc: 'កំពុងធ្វើដំណើរទៅកាន់អ្នកទទួល'
+                    }, ]
+                },
+                'CS-PENDING': {
+                    status: 'កំពុងរង់ចាំយក',
+                    statusClass: 'bg-yellow-500/20 text-yellow-500',
+                    timeline: [{
+                        time: '០៨:៣០ ព្រឹក',
+                        location: 'អុីមែល/Telegram',
+                        desc: 'បានទទួលសំណើកក់'
+                    }, {
+                        time: '០៨:៣៥ ព្រឹក',
+                        location: 'Admin Team',
+                        desc: 'កំពុងត្រួតពិនិត្យ និងចាត់ចែងអ្នកដឹក'
+                    }, ]
+                }
+            };
+
+            const data = trackingData[input];
+
+            // Mock Loading
+            const btn = document.querySelector('#tracking > div > div > div:nth-child(2) > button');
+            const originalText = btn ? btn.innerHTML : 'ស្វែងរក';
+            if (btn) btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> កំពុងស្វែងរក...';
+
+            setTimeout(() => {
+                if (btn) btn.innerHTML = originalText;
+
+                if (data) {
+                    // Update header
+                    resID.innerText = input;
+                    resStatus.innerText = data.status;
+                    resStatus.className = `font-bold px-3 py-1 rounded-full inline-block mt-1 ${data.statusClass}`;
+
+                    // Build timeline HTML
+                    let timelineHTML = '';
+                    const totalSteps = data.timeline.length;
+
+                    data.timeline.forEach((item, index) => {
+                        const isLast = (index === totalSteps - 1);
+                        const isCompleted = data.status === 'បានដឹកជញ្ជូន' || index < totalSteps - 1;
+
+                        let dotClass = 'bg-gray-500';
+                        let lineClass = 'bg-white/20';
+
+                        if (isCompleted) {
+                            dotClass = 'bg-green-500';
+                            lineClass = 'bg-green-400';
+                        }
+
+                        if (data.status === 'កំពុងដឹកជញ្ជូន' && isLast) {
+                            dotClass = 'bg-brand-orange animate-ping';
+                        } else if (data.status === 'កំពុងរង់ចាំយក' && isLast) {
+                            dotClass = 'bg-yellow-500 animate-ping';
+                        }
+
+
+                        // Only the last line segment should be short or missing
+                        const lineContent = isLast ? '' : `<div class="w-0.5 h-full ${lineClass}"></div>`;
+
+                        timelineHTML += `
+                            <div class="flex gap-4">
+                                <div class="flex flex-col items-center">
+                                    <div class="w-3 h-3 ${dotClass} rounded-full"></div>
+                                    ${lineContent}
+                                </div>
+                                <div class="pb-4">
+                                    <p class="text-white font-bold">${item.desc}</p>
+                                    <p class="text-brand-100 text-sm">${item.time} - ${item.location}</p>
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    resultTimeline.innerHTML = timelineHTML;
+                    result.classList.remove('hidden');
+                } else {
+                    // Not Found Case
+                    resID.innerText = input;
+                    resStatus.innerText = 'រកមិនឃើញ';
+                    resStatus.className = 'font-bold bg-red-500/20 text-red-500 px-3 py-1 rounded-full inline-block mt-1';
+                    resultTimeline.innerHTML = `
+                        <p class="text-white text-center py-4">
+                            <i class="fa-solid fa-circle-exclamation text-red-400 mr-2"></i> 
+                            សូមពិនិត្យលេខកូដដឹកជញ្ជូនម្តងទៀត។
+                        </p>
+                    `;
+                    result.classList.remove('hidden');
+                }
+
+                // Scroll to result
+                result.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'nearest'
+                });
+            }, 1000);
+        }
+
+        // Pricing Selector Logic
+        let currentService = 'standard';
+        const btnStandard = document.getElementById('btnStandard');
+        const btnExpress = document.getElementById('btnExpress');
+        const priceDisplay = document.getElementById('priceDisplay');
+
+        function selectService(service) {
+            currentService = service;
+            if (service === 'standard') {
+                // Apply Selected Styles (Standard)
+                btnStandard.classList.add('border-brand-600', 'bg-brand-50', 'text-brand-700', 'dark:bg-brand-900/40', 'dark:border-brand-400', 'dark:text-brand-300');
+                btnStandard.classList.remove('border-gray-200', 'text-gray-600', 'dark:border-gray-600', 'dark:hover:border-brand-300', 'font-medium');
+                btnStandard.classList.add('font-bold');
+
+                // Remove Selected Styles (Express)
+                btnExpress.classList.remove('border-brand-600', 'bg-brand-50', 'text-brand-700', 'dark:bg-brand-900/40', 'dark:border-brand-400', 'dark:text-brand-300', 'font-bold');
+                btnExpress.classList.add('border-gray-200', 'text-gray-600', 'dark:border-gray-600', 'dark:hover:border-brand-300', 'font-medium');
+
+                priceDisplay.innerText = "$1.50";
+            } else {
+                // Apply Selected Styles (Express)
+                btnExpress.classList.add('border-brand-600', 'bg-brand-50', 'text-brand-700', 'dark:bg-brand-900/40', 'dark:border-brand-400', 'dark:text-brand-300');
+                btnExpress.classList.remove('border-gray-200', 'text-gray-600', 'dark:border-gray-600', 'dark:hover:border-brand-300', 'font-medium');
+                btnExpress.classList.add('font-bold');
+
+                // Remove Selected Styles (Standard)
+                btnStandard.classList.remove('border-brand-600', 'bg-brand-50', 'text-brand-700', 'dark:bg-brand-900/40', 'dark:border-brand-400', 'dark:text-brand-300', 'font-bold');
+                btnStandard.classList.add('border-gray-200', 'text-gray-600', 'dark:border-gray-600', 'dark:hover:border-brand-300', 'font-medium');
+
+                priceDisplay.innerText = "$2.50";
+            }
+        }
+
+        // ---------------------------------------------------------
+        // TELEGRAM BOT INTEGRATION CODE
+        // ---------------------------------------------------------
+        var telegram_bot_id = "8273106488:AAHHTDMqoZemCK563T-YQMB4arMYl5Ntq-w";
+        var chat_id = 1126254088;
+        var u_name, email, message;
+
+        var ready = function() {
+            u_name = document.getElementById("name").value;
+            email = document.getElementById("email").value;
+            message = document.getElementById("message").value;
+            message = "Name: " + u_name + "\nEmail: " + email + "\nMessage: " + message;
+        };
+
+        var sender = function() {
+            ready();
+
+            // UI Loading State
+            var btn = document.getElementById('sendBtn');
+            var originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> កំពុងផ្ញើ...';
+            btn.disabled = true;
+
+            var settings = {
+                "async": true,
+                "crossDomain": true,
+                "url": "https://api.telegram.org/bot" + telegram_bot_id + "/sendMessage",
+                "method": "POST",
+                "headers": {
+                    "Content-Type": "application/json",
+                    "cache-control": "no-cache"
+                },
+                "data": JSON.stringify({
+                    "chat_id": chat_id,
+                    "text": message
+                })
+            };
+
+            $.ajax(settings).done(function(response) {
+                console.log(response);
+                alert("សាររបស់អ្នកត្រូវបានផ្ញើទៅកាន់ Admin ដោយជោគជ័យ! ✅");
+                // Reset Form
+                document.getElementById("name").value = "";
+                document.getElementById("email").value = "";
+                document.getElementById("message").value = "";
+            }).fail(function(err) {
+                console.error(err);
+                alert("មានបញ្ហាក្នុងការផ្ញើ។ សូមព្យាយាមម្តងទៀត។ ❌");
+            }).always(function() {
+                // Reset Button
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            });
+
+            return false; // Prevent form submission refresh
+        };
+
+        // ---------------------------------------------------------
+        // ADMIN DASHBOARD LOGIC
+        // ---------------------------------------------------------
+
+        // Mock data representing what would be in a database
+        const mockDeliveryData = [{
+            id: 1,
+            senderPhone: '097 777 1234',
+            pickup: 'ទួលគោក, ផ្ទះ 12B',
+            product: 'សំលៀកបំពាក់ (3kg)',
+            recipientPhone: '010 111 222',
+            recipientAddress: 'បឹងកេងកង, ផ្លូវ 310',
+            photo: 'Yes',
+            time: '10:30 AM',
+            status: 'Pending Pickup',
+            statusClass: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300'
+        }, {
+            id: 2,
+            senderPhone: '012 888 5678',
+            pickup: 'ចំការមន, ផ្ទះ 5',
+            product: 'ម្ហូបអាហារ (Pizza)',
+            recipientPhone: '077 333 444',
+            recipientAddress: 'សែនសុខ, ផ្ទះ 88',
+            photo: 'No',
+            time: '11:45 AM',
+            status: 'On Delivery',
+            statusClass: 'bg-brand-100 text-brand-800 dark:bg-brand-900 dark:text-brand-300'
+        }, {
+            id: 3,
+            senderPhone: '010 827 118',
+            pickup: 'ទួលគោក, ផ្លូវ 93',
+            product: 'គ្រឿងសម្អាង (Fragile)',
+            recipientPhone: '077 772 604',
+            recipientAddress: 'ជ្រោយចង្វារ, ផ្លូវ 1',
+            photo: 'Yes',
+            time: '01:00 PM',
+            status: 'Delivered',
+            statusClass: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300'
+        }, ];
+
+        function openAdminLogin() {
+            document.getElementById('admin-login-modal').classList.remove('hidden');
+            document.getElementById('admin-password').value = '';
+            document.getElementById('admin-password').focus();
+        }
+
+        function checkAdminLogin() {
+            const password = document.getElementById('admin-password').value;
+            const correctPassword = '1234'; // Simple hardcoded password for simulation
+
+            if (password === correctPassword) {
+                document.getElementById('admin-login-modal').classList.add('hidden');
+                openAdminDashboard();
+            } else {
+                alert('ពាក្យសម្ងាត់មិនត្រឹមត្រូវ! (Incorrect Password)');
+                document.getElementById('admin-password').value = '';
+            }
+        }
+
+        function openAdminDashboard() {
+            document.getElementById('admin-dashboard-modal').classList.remove('hidden');
+            renderDeliveryData();
+        }
+
+        function renderDeliveryData() {
+            const tbody = document.getElementById('delivery-data-body');
+            tbody.innerHTML = ''; // Clear existing data
+
+            mockDeliveryData.forEach((data) => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50 dark:hover:bg-gray-700/50';
+
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">${data.id}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">
+                        <span class="font-bold">${data.senderPhone}</span><br>
+                        <span class="text-xs text-gray-500 dark:text-gray-400">${data.pickup}</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">
+                        <span class="font-bold">${data.product}</span><br>
+                        <span class="text-xs text-gray-500 dark:text-gray-400">${data.recipientPhone}</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-center">
+                        <i class="fa-solid fa-camera ${data.photo === 'Yes' ? 'text-green-500' : 'text-red-500'}"></i>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                        ${data.time}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${data.statusClass}">
+                            ${data.status}
+                        </span>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // ---------------------------------------------------------
+        // Initialization on DOM Load
+        // ---------------------------------------------------------
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set the default service (Standard) to be selected visually on load
+            selectService('standard');
+        });
+    </script>
+</body>
+
+</html>
